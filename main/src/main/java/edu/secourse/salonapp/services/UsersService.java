@@ -26,7 +26,7 @@ public class UsersService {
         users.put(s.getId(), s);
         return s;
     }
-
+    //pulls users Id #s
     public User getUser(int id){
         User u = users.get(id);
         if(u == null) throw new IllegalArgumentException("No users with id:" + id);
@@ -50,7 +50,7 @@ public class UsersService {
     public void removeUser(int id){
         if (users.remove(id) == null) throw new IllegalArgumentException("No users with Id:" + id);
     }
-
+    //validates users name and email
     private void validate(String name, String email){
         if(isBlank(name)) throw new IllegalArgumentException("Name is require");
         if(isBlank(email)) throw new IllegalArgumentException("Email is required");
