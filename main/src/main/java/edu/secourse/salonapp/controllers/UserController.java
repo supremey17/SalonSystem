@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Scanner;
 
 public class UserController {
-    private final Scanner in;
+private final Scanner in;
     private final UsersService usersService;
     private final AppointmentService appointmentService;
 
