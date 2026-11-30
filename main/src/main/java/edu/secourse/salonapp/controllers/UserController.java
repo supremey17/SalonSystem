@@ -45,7 +45,7 @@ public class UserController {
 
     //remove a users appointment by using their id
     public void removeUser() {
-        Integer id = new askId("User id: ");
+        Integer id = askId("User id: ");
         if (id == null) return;
         try {
             appointmentService.removeUser(id);
@@ -70,7 +70,7 @@ public class UserController {
     private Integer askId(String prompt) {
         try {
             return Integer.parseInt(ask(prompt));
-        } catch (numberFormatException e) {
+        } catch (NumberFormatException e) {
             System.out.println("Error: id must be a number");
             return null;
         }
