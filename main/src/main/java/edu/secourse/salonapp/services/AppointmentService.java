@@ -1,103 +1,128 @@
 package edu.secourse.salonapp.services;
 
+import edu.secourse.salonapp.models.Appointment;
 import edu.secourse.salonapp.models.Customer;
 import edu.secourse.salonapp.models.Stylist;
 
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
+/**
+ * Business logic for creating, reading, updating, cancelling, and removing
+ * {@link Appointment}s. Appointments are kept in memory; there is no
+ * database backing this service.
+ */
 public class AppointmentService {
-    private Date dateTime ;
-    private Customer customer;
-    private Stylist stylist;
-    private AppointmentService service;
-    private String status;
-    private Double amountPaid;
-    private String paymentMethod ;
+    private final Map<Integer, Appointment> appointments = new LinkedHashMap<>();
+    private int nextId = 1;
 
-    private Double price;
-
-    public AppointmentService() {
+    /**
+     * Creates and schedules a new appointment.
+     *
+     * @param customer the customer the appointment is for, required
+     * @param stylist  the stylist performing the service, required
+     * @param dateTime the date and time of the appointment, required
+     * @param price    the price of the service, required and non-negative
+     * @return the created appointment
+     * @throws IllegalArgumentException if customer, stylist, or dateTime is null,
+     *                                   or price is null/negative
+     */
+    public Appointment createAppointment(Customer customer, Stylist stylist, LocalDateTime dateTime, Double price){
+        validate(customer, stylist, dateTime, price);
+        Appointment a = new Appointment(nextId++, dateTime, customer, stylist, price);
+        appointments.put(a.getId(), a);
+        return a;
     }
 
-    public AppointmentService(Date dateTime, Customer customer, Stylist stylist, AppointmentService service, String status, Double amountPaid, String paymentMethod, Double price) {
-        this.dateTime = dateTime;
-        this.customer = customer;
-        this.stylist = stylist;
-        this.service = service;
-        this.status = status;
-        this.amountPaid = amountPaid;
-        this.paymentMethod = paymentMethod;
-        this.price = price;
+    /**
+     * Looks up an appointment by id.
+     *
+     * @param id the appointment id
+     * @return the matching appointment
+     * @throws IllegalArgumentException if no appointment has that id
+     */
+    public Appointment getAppointment(int id){
+        Appointment a = appointments.get(id);
+        if (a == null) throw new IllegalArgumentException("No appointment with id: " + id);
+        return a;
     }
 
-    public Double getPrice() {
-
-        return price;
+    /** @return every appointment currently known to the service */
+    public List<Appointment> getAllAppointments(){
+        return new ArrayList<>(appointments.values());
     }
 
-    public void setPrice(Double price) {
-        this.price = price;
+    /**
+     * Finds every appointment a given user (customer or stylist) is part of.
+     *
+     * @param userId id of the customer or stylist
+     * @return appointments involving that user, in creation order
+     */
+    public List<Appointment> getAppointmentsForUser(int userId){
+        List<Appointment> result = new ArrayList<>();
+        for (Appointment a : appointments.values()) {
+            if (a.involvesUser(userId)) result.add(a);
+        }
+        return result;
     }
 
-
-    public Date getDateTime() {
-        return dateTime;
+    /**
+     * Modifies the date/time, stylist, and/or price of an existing appointment.
+     * Any argument that is null leaves the corresponding field unchanged.
+     *
+     * @param id       id of the appointment to modify
+     * @param dateTime new date/time, or null to leave unchanged
+     * @param stylist  new stylist, or null to leave unchanged
+     * @param price    new price, or null to leave unchanged
+     * @return the updated appointment
+     * @throws IllegalArgumentException if no appointment has that id, or the
+     *                                   appointment is cancelled
+     */
+    public Appointment modifyAppointment(int id, LocalDateTime dateTime, Stylist stylist, Double price){
+        Appointment a = getAppointment(id);
+        if (a.getStatus() == Appointment.Status.CANCELLED) {
+            throw new IllegalArgumentException("Cannot modify a cancelled appointment");
+        }
+        if (dateTime != null) a.setDateTime(dateTime);
+        if (stylist != null) a.setStylist(stylist);
+        if (price != null) a.setPrice(price);
+        return a;
     }
 
-    public void setDateTime(Date dateTime) {
-        this.dateTime = dateTime;
+    /**
+     * Cancels an appointment.
+     *
+     * @param id id of the appointment to cancel
+     * @return the cancelled appointment
+     * @throws IllegalArgumentException if no appointment has that id, or it
+     *                                   is already cancelled
+     */
+    public Appointment cancelAppointment(int id){
+        Appointment a = getAppointment(id);
+        if (a.getStatus() == Appointment.Status.CANCELLED) {
+            throw new IllegalArgumentException("Appointment " + id + " is already cancelled");
+        }
+        a.setStatus(Appointment.Status.CANCELLED);
+        return a;
     }
 
-    public Customer getCustomer() {
-        return customer;
+    /**
+     * Permanently removes an appointment from the system.
+     *
+     * @param id id of the appointment to remove
+     * @throws IllegalArgumentException if no appointment has that id
+     */
+    public void removeAppointment(int id){
+        if (appointments.remove(id) == null) throw new IllegalArgumentException("No appointment with id: " + id);
     }
 
-    public void setCustomer(Customer customer) {
-        this.customer = customer;
+    private void validate(Customer customer, Stylist stylist, LocalDateTime dateTime, Double price){
+        if (customer == null) throw new IllegalArgumentException("Customer is required");
+        if (stylist == null) throw new IllegalArgumentException("Stylist is required");
+        if (dateTime == null) throw new IllegalArgumentException("Date/time is required");
+        if (price == null || price < 0) throw new IllegalArgumentException("Price must be a non-negative number");
     }
-
-    public Stylist getStylist() {
-        return stylist;
-    }
-
-    public void setStylist(Stylist stylist) {
-        this.stylist = stylist;
-    }
-
-    public AppointmentService getService() {
-        return service;
-    }
-
-    public void setService(AppointmentService service) {
-        this.service = service;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public Double getAmountPaid() {
-        return amountPaid;
-    }
-
-    public void setAmountPaid(Double amountPaid) {
-        this.amountPaid = amountPaid;
-    }
-
-    public String getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public void setPaymentMethod(String paymentMethod) {
-        this.paymentMethod = paymentMethod;
-    }
-
-    public void cancel(AppointmentService service){
-        this.service  = null;
-    }
-
 }
