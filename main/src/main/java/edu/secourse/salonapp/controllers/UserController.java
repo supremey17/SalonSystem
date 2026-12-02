@@ -3,61 +3,105 @@ package edu.secourse.salonapp.controllers;
 import edu.secourse.salonapp.models.Appointment;
 import edu.secourse.salonapp.models.User;
 import edu.secourse.salonapp.services.AppointmentService;
-import edu.secourse.salonapp.services.UsersService;
+import edu.secourse.salonapp.services.UserService;
 
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Handles console input/output for everything related to {@link User}s:
+ * creating, updating, listing, removing, and looking up a user's appointments.
+ * Input validation here is limited to parsing; business-rule validation
+ * lives in {@link UserService}.
+ */
 public class UserController {
     private final Scanner in;
-    private final UsersService usersService;
+    private final UserService userService;
     private final AppointmentService appointmentService;
 
-    public UserController(Scanner in, UsersService usersService, AppointmentService appointmentService) {
+    /**
+     * @param in                  source of console input
+     * @param userService         service used to manage users
+     * @param appointmentService  service used to look up a user's appointments
+     */
+    public UserController(Scanner in, UserService userService, AppointmentService appointmentService) {
         this.in = in;
-        this.usersService = usersService;
+        this.userService = userService;
         this.appointmentService = appointmentService;
     }
 
+    /** Prompts for the details of a new customer or stylist and creates it. */
     public void createUser() {
-        String type = ask("Type (1 = customer, 2 = Stylist): ");
+        String type = ask("Type (1 = Customer, 2 = Stylist): ");
+        if (!type.equals("1") && !type.equals("2")) {
+            System.out.println("Error: type must be 1 or 2");
+            return;
+        }
         String name = ask("Name: ");
         String email = ask("Email: ");
         String phone = ask("Phone: ");
         try {
             User u = type.equals("2")
-                    ? usersService.createStylist(name, email, phone, ask("Specialty: "))
-                    : usersService.createCustomer(name, email, phone);
-            System.out.println("Created" + u);
+                    ? userService.createStylist(name, email, phone, ask("Specialty: "))
+                    : userService.createCustomer(name, email, phone);
+            System.out.println("Created: " + u);
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
 
-    //Show all appointments a user might have by having them type in their id
+    /** Prompts for a user id and new details, then updates that user. */
+    public void updateUser() {
+        Integer id = askId("User id: ");
+        if (id == null) return;
+        String name = ask("New name (blank to keep current): ");
+        String email = ask("New email (blank to keep current): ");
+        String phone = ask("New phone (blank to keep current): ");
+        try {
+            User u = userService.updateUser(id, name, email, phone);
+            System.out.println("Updated: " + u);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    /** Prompts for a user id and prints every appointment that user is part of. */
     public void showAppointmentsForUser() {
         Integer id = askId("User id: ");
         if (id == null) return;
-        List<Appointment> list = appointmentService.getAppointmentsForUser(id);
-        if (list.isEmpty()) System.out.println("No Appointments");
-        list.forEach(System.out::println);
+        try {
+            userService.getUser(id);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+            return;
+        }
+        List<Appointment> appts = appointmentService.getAppointmentsForUser(id);
+        if (appts.isEmpty()) {
+            System.out.println("No appointments for user " + id);
+            return;
+        }
+        appts.forEach(System.out::println);
     }
 
-    //remove a users appointment by using their id
+    /** Prompts for a user id and removes that user. */
     public void removeUser() {
         Integer id = askId("User id: ");
         if (id == null) return;
         try {
-            usersService.removeUser(id);
+            userService.removeUser(id);
+            System.out.println("Removed user " + id);
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
 
-    //print every User
+    /** Prints every known user. */
     public void listUsers() {
-        List<User> list = usersService.getAllUsers();
-        if (list.isEmpty()) System.out.println("No Users");
+        List<User> list = userService.getAllUsers();
+        if (list.isEmpty()) {
+            System.out.println("No users");
+            return;
+        }
         list.forEach(System.out::println);
     }
 
@@ -70,6 +114,7 @@ public class UserController {
         try {
             return Integer.parseInt(ask(prompt));
         } catch (NumberFormatException e) {
+            System.out.println("Error: id must be a number");
             return null;
         }
     }

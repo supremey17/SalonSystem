@@ -1,6 +1,6 @@
 # Compiled class file
 *.class
-
+.claude
 *.iml
 .idea
 # Log file
@@ -28,6 +28,6 @@ replay_pid*
 
 .idea
 *.iml
-.README.md
 lab9-plan
-*.xml
+target/
+main/users.csv
