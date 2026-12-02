@@ -39,17 +39,16 @@ public class UserController {
         Integer id = askId("User id: ");
         if (id == null) return;
         List<Appointment> list = appointmentService.getAppointmentsForUser(id);
-        if (List.isEmpty()) System.out.println("No Appointments");
+        if (list.isEmpty()) System.out.println("No Appointments");
         list.forEach(System.out::println);
     }
 
     //remove a users appointment by using their id
     public void removeUser() {
-        Integer id = new askId("User id: ");
+        Integer id = askId("User id: ");
         if (id == null) return;
         try {
-            appointmentService.removeUser(id);
-            System.out.println("Remove User" + id);
+            usersService.removeUser(id);
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -70,8 +69,7 @@ public class UserController {
     private Integer askId(String prompt) {
         try {
             return Integer.parseInt(ask(prompt));
-        } catch (numberFormatException e) {
-            System.out.println("Error: id must be a number");
+        } catch (NumberFormatException e) {
             return null;
         }
     }

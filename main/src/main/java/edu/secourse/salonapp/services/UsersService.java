@@ -26,7 +26,7 @@ public class UsersService {
         users.put(s.getId(), s);
         return s;
     }
-    //pulls users Id #s
+    //pulls users id #s
     public User getUser(int id){
         User u = users.get(id);
         if(u == null) throw new IllegalArgumentException("No users with id:" + id);
