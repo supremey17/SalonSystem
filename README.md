@@ -47,3 +47,8 @@ Errors are reported by throwing `IllegalArgumentException("message")`.
 - Rules like "the stylist must exist" or "you can't modify a cancelled appointment" need to look at **other** data, such as the user list. A single `Appointment` can't see that data, but the service can.
 - The controller only reads input and prints output. Keeping the rules out of it means we can test every rule with JUnit (`assertThrows`) without typing anything into a console.
 - With storage in one place, there is only one place to change later if we add a database.
+- ## Test results
+![All tests passing](main/src/main/java/edu/secourse/salonapp/picture/AllTest.png)
+
+## Program output
+![Main program output](main/src/main/java/edu/secourse/salonapp/picture/MainOutput.png)
