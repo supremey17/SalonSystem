@@ -1,94 +1,121 @@
 package edu.secourse.salonapp.controllers;
 
-import edu.secourse.salonapp.models.Customer;
-import edu.secourse.salonapp.models.Stylist;
+import edu.secourse.salonapp.models.Appointment;
 import edu.secourse.salonapp.models.User;
-import edu.secourse.salonapp.services.UsersService;
+import edu.secourse.salonapp.services.AppointmentService;
+import edu.secourse.salonapp.services.UserService;
 
+import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Handles console input/output for everything related to {@link User}s:
+ * creating, updating, listing, removing, and looking up a user's appointments.
+ * Input validation here is limited to parsing; business-rule validation
+ * lives in {@link UserService}.
+ */
 public class UserController {
-        private UsersService usersService;
-        private Scanner scanner;
+    private final Scanner in;
+    private final UserService userService;
+    private final AppointmentService appointmentService;
 
     /**
-     *
-     * @param usersService --
+     * @param in                  source of console input
+     * @param userService         service used to manage users
+     * @param appointmentService  service used to look up a user's appointments
      */
-    public UserController(UsersService usersService){
-            this.usersService = usersService;
-            this.scanner = new Scanner(System.in);
-
+    public UserController(Scanner in, UserService userService, AppointmentService appointmentService) {
+        this.in = in;
+        this.userService = userService;
+        this.appointmentService = appointmentService;
     }
 
-    /**
-     *
-     */
-    public void createUser(){
-            IO.println(String.format("Enter user ID: "));
-            int id = scanner.nextInt();
-            scanner.nextLine();
-
-            int choice = scanner.nextInt();
-            scanner.nextLine();
-
-            IO.println(String.format("Enter full name: "));
-            String name = scanner.nextLine();
-
-            IO.println(String.format("Enter email: "));
-            String email = scanner.nextLine();
-
-            IO.println(String.format("Enter phone number: "));
-            String phone = scanner.nextLine();
-
-            try{
-                if (choice == 1){
-                    Customer customer = usersService.createCustomer(name, email, phone);
-                    IO.println(String.format("User created"));
-                    IO.println(customer);
-                }
-                else if (choice == 2) {
-                    IO.println(String.format("Enter specialty: "));
-                    String specialty = scanner.nextLine();
-
-                    Stylist stylist = usersService.createStylist(name, email, phone, specialty);
-                    IO.println(String.format("Stylist created"));
-                    IO.println(String.format(String.valueOf(stylist)));
-                }
-                else {
-                    IO.println(String.format("Invalid choice"));
-                }
-            }
-            catch (IllegalArgumentException e){
-                IO.println(String.format(e.getMessage()));
-            }
-
+    /** Prompts for the details of a new customer or stylist and creates it. */
+    public void createUser() {
+        String type = ask("Type (1 = Customer, 2 = Stylist): ");
+        if (!type.equals("1") && !type.equals("2")) {
+            System.out.println("Error: type must be 1 or 2");
+            return;
+        }
+        String name = ask("Name: ");
+        String email = ask("Email: ");
+        String phone = ask("Phone: ");
+        try {
+            User u = type.equals("2")
+                    ? userService.createStylist(name, email, phone, ask("Specialty: "))
+                    : userService.createCustomer(name, email, phone);
+            System.out.println("Created: " + u);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
-    /**
-     *
-     */
-    public void updateUser(){
-            IO.println(String.format("Enter new user ID: "));
-            int id = scanner.nextInt();
-            scanner.nextLine();
 
-            IO.println(String.format("Enter full name: "));
-            String name = scanner.nextLine();
-
-            IO.println(String.format("Enter new email: "));
-            String email = scanner.nextLine();
-
-            IO.println(String.format("Enter new phone number: "));
-            String phone =scanner.nextLine();
-
-            User user = new User(id, name, email, phone);
-
-            usersService.updateUser(user);
-
-            IO.println(String.format("User account updated"));
+    /** Prompts for a user id and new details, then updates that user. */
+    public void updateUser() {
+        Integer id = askId("User id: ");
+        if (id == null) return;
+        String name = ask("New name (blank to keep current): ");
+        String email = ask("New email (blank to keep current): ");
+        String phone = ask("New phone (blank to keep current): ");
+        try {
+            User u = userService.updateUser(id, name, email, phone);
+            System.out.println("Updated: " + u);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
-        public void getUserAppointment(){
-            IO.println(String.format("Enter id: "));
-            int id = scanner.nextInt();
+
+    /** Prompts for a user id and prints every appointment that user is part of. */
+    public void showAppointmentsForUser() {
+        Integer id = askId("User id: ");
+        if (id == null) return;
+        try {
+            userService.getUser(id);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+            return;
+        }
+        List<Appointment> appts = appointmentService.getAppointmentsForUser(id);
+        if (appts.isEmpty()) {
+            System.out.println("No appointments for user " + id);
+            return;
+        }
+        appts.forEach(System.out::println);
+    }
+
+    /** Prompts for a user id and removes that user. */
+    public void removeUser() {
+        Integer id = askId("User id: ");
+        if (id == null) return;
+        try {
+            userService.removeUser(id);
+            System.out.println("Removed user " + id);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    /** Prints every known user. */
+    public void listUsers() {
+        List<User> list = userService.getAllUsers();
+        if (list.isEmpty()) {
+            System.out.println("No users");
+            return;
+        }
+        list.forEach(System.out::println);
+    }
+
+    private String ask(String prompt) {
+        System.out.print(prompt);
+        return in.nextLine().trim();
+    }
+
+    private Integer askId(String prompt) {
+        try {
+            return Integer.parseInt(ask(prompt));
+        } catch (NumberFormatException e) {
+            System.out.println("Error: id must be a number");
+            return null;
+        }
     }
 }

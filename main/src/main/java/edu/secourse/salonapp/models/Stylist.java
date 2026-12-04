@@ -1,37 +1,37 @@
 package edu.secourse.salonapp.models;
 
 /**
- * An employee who performs services for {@link Customer} at booked appointments in the salon.
+ * A salon employee who performs services for customers at booked appointments.
  */
-public class Stylist extends User{
+public class Stylist extends User {
     private String specialty;
 
     /**
-     *Creates a new Stylist.
+     * Creates a new stylist.
      *
-     * @param id        unique identifier assigned by the UserService
-     * @param name      full name of the Stylist
-     * @param email     contact email of the Stylist
-     * @param phone     contact phone number of the Stylist
-     * @param specialty the Stylist's area of specialty (Such as "Color" or "Cuts")
+     * @param id        unique identifier assigned by the owning service
+     * @param name      full name
+     * @param email     contact email
+     * @param phone     contact phone number
+     * @param specialty the stylist's area of specialty, e.g. "Color" or "Cuts"
      */
-    public Stylist(int id, String name, String email, String phone, String specialty){
+    public Stylist(int id, String name, String email, String phone, String specialty) {
         super(id, name, email, phone);
         this.specialty = specialty;
     }
 
-    /** @return the Stylist's area of specialty */
-    public String getSpecialty(){
+    /** @return the stylist's area of specialty */
+    public String getSpecialty() {
         return specialty;
     }
 
-    /** @param newSpecialty the new area of specialty */
-    public void setSpecialty(String newSpecialty){
-        this.specialty = newSpecialty;
+    /** @param specialty the new area of specialty */
+    public void setSpecialty(String specialty) {
+        this.specialty= specialty;
     }
 
     @Override
     public String toString(){
-        return super.toString() + " | Specialty: " + specialty;
+        return super.toString() + " | specialty: " + specialty;
     }
 }
