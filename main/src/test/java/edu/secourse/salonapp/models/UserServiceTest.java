@@ -16,11 +16,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UsersServiceTest {
 
-    private UsersService service;
+    private UserService service;
 
     @BeforeEach
     void setUp() {
-        service = new UsersService();
+        service = new UserService();
     }
 
     @Nested
@@ -121,7 +121,7 @@ class UsersServiceTest {
         @Test
         void separateServiceInstancesHaveSeparateCounters() {
             service.createCustomer("A", "a@mail.com", "1");
-            assertEquals(1, new UsersService().createCustomer("B", "b@mail.com", "2").getId());
+            assertEquals(1, new UserService().createCustomer("B", "b@mail.com", "2").getId());
         }
     }
 
