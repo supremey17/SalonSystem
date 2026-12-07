@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">main</a> &gt; <a href="index.source.html" class="el_package">edu.secourse.salonapp.controllers</a> &gt; <span class="el_source">AppointmentController.java</span></div><h1>AppointmentController.java</h1><pre class="source lang-java linenums">package edu.secourse.salonapp.controllers;
+
+import edu.secourse.salonapp.models.Appointment;
+import edu.secourse.salonapp.models.Customer;
+import edu.secourse.salonapp.models.Stylist;
+import edu.secourse.salonapp.models.User;
+import edu.secourse.salonapp.services.AppointmentService;
+import edu.secourse.salonapp.services.UserService;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Scanner;
+
+/**
+ * Handles console input/output for creating, modifying, cancelling, and
+ * listing {@link Appointment}s. Input validation here is limited to parsing
+ * and role checks; business-rule validation lives in {@link AppointmentService}.
+ */
+public class AppointmentController {
+<span class="fc" id="L22">    private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;);</span>
+
+    private final Scanner in;
+    private final UserService userService;
+    private final AppointmentService appointmentService;
+
+    /**
+     * @param in                 source of console input
+     * @param userService        service used to resolve customer/stylist ids
+     * @param appointmentService service used to manage appointments
+     */
+<span class="fc" id="L33">    public AppointmentController(Scanner in, UserService userService, AppointmentService appointmentService) {</span>
+<span class="fc" id="L34">        this.in = in;</span>
+<span class="fc" id="L35">        this.userService = userService;</span>
+<span class="fc" id="L36">        this.appointmentService = appointmentService;</span>
+<span class="fc" id="L37">    }</span>
+
+    /** Prompts for a customer id, stylist id, date/time, and price, then books the appointment. */
+    public void createAppointment() {
+<span class="fc" id="L41">        Customer customer = askCustomer(&quot;Customer id: &quot;);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (customer == null) return;</span>
+<span class="fc" id="L43">        Stylist stylist = askStylist(&quot;Stylist id: &quot;);</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (stylist == null) return;</span>
+<span class="fc" id="L45">        LocalDateTime dateTime = askDateTime(&quot;Date/time (yyyy-MM-dd HH:mm): &quot;);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (dateTime == null) return;</span>
+<span class="fc" id="L47">        Double price = askPrice(&quot;Price: &quot;);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (price == null) return;</span>
+
+        try {
+<span class="fc" id="L51">            Appointment a = appointmentService.createAppointment(customer, stylist, dateTime, price);</span>
+<span class="fc" id="L52">            System.out.println(&quot;Created: &quot; + a);</span>
+<span class="nc" id="L53">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L54">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L55">        }</span>
+<span class="fc" id="L56">    }</span>
+
+    /** Prompts for an appointment id and cancels it. */
+    public void cancelAppointment() {
+<span class="fc" id="L60">        Integer id = askId(&quot;Appointment id: &quot;);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (id == null) return;</span>
+        try {
+<span class="fc" id="L63">            Appointment a = appointmentService.cancelAppointment(id);</span>
+<span class="fc" id="L64">            System.out.println(&quot;Cancelled: &quot; + a);</span>
+<span class="nc" id="L65">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L66">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L67">        }</span>
+<span class="fc" id="L68">    }</span>
+
+    /** Prompts for an appointment id and new details, leaving blanks unchanged. */
+    public void modifyAppointment() {
+<span class="fc" id="L72">        Integer id = askId(&quot;Appointment id: &quot;);</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if (id == null) return;</span>
+
+<span class="fc" id="L75">        String dateTimeInput = ask(&quot;New date/time (yyyy-MM-dd HH:mm, blank to keep current): &quot;);</span>
+<span class="fc" id="L76">        LocalDateTime dateTime = null;</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (!dateTimeInput.isBlank()) {</span>
+<span class="nc" id="L78">            dateTime = parseDateTime(dateTimeInput);</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">            if (dateTime == null) return;</span>
+        }
+
+<span class="fc" id="L82">        String stylistInput = ask(&quot;New stylist id (blank to keep current): &quot;);</span>
+<span class="fc" id="L83">        Stylist stylist = null;</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if (!stylistInput.isBlank()) {</span>
+<span class="nc" id="L85">            stylist = resolveStylist(stylistInput);</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">            if (stylist == null) return;</span>
+        }
+
+<span class="fc" id="L89">        String priceInput = ask(&quot;New price (blank to keep current): &quot;);</span>
+<span class="fc" id="L90">        Double price = null;</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (!priceInput.isBlank()) {</span>
+<span class="fc" id="L92">            price = parsePrice(priceInput);</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">            if (price == null) return;</span>
+        }
+
+        try {
+<span class="fc" id="L97">            Appointment a = appointmentService.modifyAppointment(id, dateTime, stylist, price);</span>
+<span class="fc" id="L98">            System.out.println(&quot;Modified: &quot; + a);</span>
+<span class="nc" id="L99">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L100">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L101">        }</span>
+<span class="fc" id="L102">    }</span>
+
+    /** Prints every known appointment. */
+    public void listAppointments() {
+<span class="fc" id="L106">        List&lt;Appointment&gt; appts = appointmentService.getAllAppointments();</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (appts.isEmpty()) {</span>
+<span class="fc" id="L108">            System.out.println(&quot;No appointments&quot;);</span>
+<span class="fc" id="L109">            return;</span>
+        }
+<span class="fc" id="L111">        appts.forEach(System.out::println);</span>
+<span class="fc" id="L112">    }</span>
+
+    private Customer askCustomer(String prompt) {
+<span class="fc" id="L115">        return resolveCustomer(ask(prompt));</span>
+    }
+
+    private Stylist askStylist(String prompt) {
+<span class="fc" id="L119">        return resolveStylist(ask(prompt));</span>
+    }
+
+    private Customer resolveCustomer(String idInput) {
+<span class="fc" id="L123">        Integer id = parseId(idInput);</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (id == null) return null;</span>
+        try {
+<span class="fc" id="L126">            User u = userService.getUser(id);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (!(u instanceof Customer)) {</span>
+<span class="fc" id="L128">                System.out.println(&quot;Error: user &quot; + id + &quot; is not a customer&quot;);</span>
+<span class="fc" id="L129">                return null;</span>
+            }
+<span class="fc" id="L131">            return (Customer) u;</span>
+<span class="nc" id="L132">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L133">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="nc" id="L134">            return null;</span>
+        }
+    }
+
+    private Stylist resolveStylist(String idInput) {
+<span class="fc" id="L139">        Integer id = parseId(idInput);</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        if (id == null) return null;</span>
+        try {
+<span class="fc" id="L142">            User u = userService.getUser(id);</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">            if (!(u instanceof Stylist)) {</span>
+<span class="nc" id="L144">                System.out.println(&quot;Error: user &quot; + id + &quot; is not a stylist&quot;);</span>
+<span class="nc" id="L145">                return null;</span>
+            }
+<span class="fc" id="L147">            return (Stylist) u;</span>
+<span class="nc" id="L148">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L149">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="nc" id="L150">            return null;</span>
+        }
+    }
+
+    private LocalDateTime askDateTime(String prompt) {
+<span class="fc" id="L155">        return parseDateTime(ask(prompt));</span>
+    }
+
+    private LocalDateTime parseDateTime(String input) {
+        try {
+<span class="fc" id="L160">            return LocalDateTime.parse(input, FORMAT);</span>
+<span class="fc" id="L161">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L162">            System.out.println(&quot;Error: date/time must look like yyyy-MM-dd HH:mm&quot;);</span>
+<span class="fc" id="L163">            return null;</span>
+        }
+    }
+
+    private Double askPrice(String prompt) {
+<span class="fc" id="L168">        return parsePrice(ask(prompt));</span>
+    }
+
+    private Double parsePrice(String input) {
+        try {
+<span class="fc" id="L173">            return Double.parseDouble(input);</span>
+<span class="nc" id="L174">        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L175">            System.out.println(&quot;Error: price must be a number&quot;);</span>
+<span class="nc" id="L176">            return null;</span>
+        }
+    }
+
+    private String ask(String prompt) {
+<span class="fc" id="L181">        System.out.print(prompt);</span>
+<span class="fc" id="L182">        return in.nextLine().trim();</span>
+    }
+
+    private Integer askId(String prompt) {
+<span class="fc" id="L186">        return parseId(ask(prompt));</span>
+    }
+
+    private Integer parseId(String input) {
+        try {
+<span class="fc" id="L191">            return Integer.parseInt(input);</span>
+<span class="nc" id="L192">        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L193">            System.out.println(&quot;Error: id must be a number&quot;);</span>
+<span class="nc" id="L194">            return null;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

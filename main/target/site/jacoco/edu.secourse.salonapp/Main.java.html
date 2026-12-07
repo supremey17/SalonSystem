@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Main.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">main</a> &gt; <a href="index.source.html" class="el_package">edu.secourse.salonapp</a> &gt; <span class="el_source">Main.java</span></div><h1>Main.java</h1><pre class="source lang-java linenums">package edu.secourse.salonapp;
+
+import edu.secourse.salonapp.controllers.AppointmentController;
+import edu.secourse.salonapp.controllers.UserController;
+import edu.secourse.salonapp.services.AppointmentService;
+import edu.secourse.salonapp.services.UserService;
+
+import java.util.Scanner;
+
+/**
+ * Console entry point for the salon app. Only an admin is assumed to use
+ * this menu; there is no authentication, database, or GUI (see the lab's
+ * stated assumptions).
+ */
+<span class="nc" id="L15">public class Main {</span>
+
+    public static void main(String[] args) {
+<span class="nc" id="L18">        Scanner in = new Scanner(System.in);</span>
+<span class="nc" id="L19">        UserService userService = new UserService();</span>
+<span class="nc" id="L20">        AppointmentService appointmentService = new AppointmentService();</span>
+<span class="nc" id="L21">        UserController userController = new UserController(in, userService, appointmentService);</span>
+<span class="nc" id="L22">        AppointmentController appointmentController = new AppointmentController(in, userService, appointmentService);</span>
+
+<span class="nc" id="L24">        boolean running = true;</span>
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        while (running) {</span>
+<span class="nc" id="L26">            printMenu();</span>
+<span class="nc" id="L27">            String choice = in.nextLine().trim();</span>
+<span class="nc bnc" id="L28" title="All 11 branches missed.">            switch (choice) {</span>
+<span class="nc" id="L29">                case &quot;1&quot; -&gt; userController.createUser();</span>
+<span class="nc" id="L30">                case &quot;2&quot; -&gt; userController.updateUser();</span>
+<span class="nc" id="L31">                case &quot;3&quot; -&gt; userController.listUsers();</span>
+<span class="nc" id="L32">                case &quot;4&quot; -&gt; userController.removeUser();</span>
+<span class="nc" id="L33">                case &quot;5&quot; -&gt; userController.showAppointmentsForUser();</span>
+<span class="nc" id="L34">                case &quot;6&quot; -&gt; appointmentController.createAppointment();</span>
+<span class="nc" id="L35">                case &quot;7&quot; -&gt; appointmentController.cancelAppointment();</span>
+<span class="nc" id="L36">                case &quot;8&quot; -&gt; appointmentController.modifyAppointment();</span>
+<span class="nc" id="L37">                case &quot;9&quot; -&gt; appointmentController.listAppointments();</span>
+<span class="nc" id="L38">                case &quot;0&quot; -&gt; running = false;</span>
+<span class="nc" id="L39">                default -&gt; System.out.println(&quot;Error: unknown option&quot;);</span>
+            }
+<span class="nc" id="L41">        }</span>
+<span class="nc" id="L42">        System.out.println(&quot;Goodbye.&quot;);</span>
+<span class="nc" id="L43">    }</span>
+
+    private static void printMenu() {
+<span class="nc" id="L46">        System.out.println();</span>
+<span class="nc" id="L47">        System.out.println(&quot;=== Salon App ===&quot;);</span>
+<span class="nc" id="L48">        System.out.println(&quot;1. Create user&quot;);</span>
+<span class="nc" id="L49">        System.out.println(&quot;2. Update user&quot;);</span>
+<span class="nc" id="L50">        System.out.println(&quot;3. List users&quot;);</span>
+<span class="nc" id="L51">        System.out.println(&quot;4. Remove user&quot;);</span>
+<span class="nc" id="L52">        System.out.println(&quot;5. Show appointments for a user&quot;);</span>
+<span class="nc" id="L53">        System.out.println(&quot;6. Create appointment&quot;);</span>
+<span class="nc" id="L54">        System.out.println(&quot;7. Cancel appointment&quot;);</span>
+<span class="nc" id="L55">        System.out.println(&quot;8. Modify appointment&quot;);</span>
+<span class="nc" id="L56">        System.out.println(&quot;9. List all appointments&quot;);</span>
+<span class="nc" id="L57">        System.out.println(&quot;0. Exit&quot;);</span>
+<span class="nc" id="L58">        System.out.print(&quot;Choose an option: &quot;);</span>
+<span class="nc" id="L59">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
