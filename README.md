@@ -48,7 +48,9 @@ Errors are reported by throwing `IllegalArgumentException("message")`.
 - The controller only reads input and prints output. Keeping the rules out of it means we can test every rule with JUnit (`assertThrows`) without typing anything into a console.
 - With storage in one place, there is only one place to change later if we add a database.
 - ## Test results
-![All tests passing](main/src/main/java/edu/secourse/salonapp/picture/AllTest.png)
-
+![All tests passing](main/src/main/java/edu/secourse/salonapp/picture/Test1.png)
+![All tests passing](main/src/main/java/edu/secourse/salonapp/picture/Test2.png)
+![All tests passing](main/src/main/java/edu/secourse/salonapp/picture/Test3.png)
+![All tests passing](main/src/main/java/edu/secourse/salonapp/picture/CoverageTest.png)
 ## Program output
 ![Main program output](main/src/main/java/edu/secourse/salonapp/picture/MainOutput.png)
