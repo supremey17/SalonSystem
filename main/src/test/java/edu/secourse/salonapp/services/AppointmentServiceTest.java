@@ -130,4 +130,46 @@ class AppointmentServiceTest {
     void removeAppointmentThrowsForUnknownId() {
         assertThrows(IllegalArgumentException.class, () -> appointmentService.removeAppointment(999));
     }
+
+    @Test
+    void createAppointmentRejectsNullStylistDateTimeAndPrice() {
+        assertThrows(IllegalArgumentException.class,
+                () -> appointmentService.createAppointment(customer, null, when, 50.0));
+        assertThrows(IllegalArgumentException.class,
+                () -> appointmentService.createAppointment(customer, stylist, null, 50.0));
+        assertThrows(IllegalArgumentException.class,
+                () -> appointmentService.createAppointment(customer, stylist, when, null));
+        assertTrue(appointmentService.getAllAppointments().isEmpty());
+    }
+
+    @Test
+    void createAppointmentAllowsZeroPrice() {
+        assertEquals(0.0, appointmentService.createAppointment(customer, stylist, when, 0.0).getPrice());
+    }
+
+    @Test
+    void modifyAppointmentChangesStylistAndKeepsOtherFields() {
+        Stylist other = userService.createStylist("Bo", "bo@example.com", "1", "Cut");
+        Appointment a = appointmentService.createAppointment(customer, stylist, when, 50.0);
+
+        appointmentService.modifyAppointment(a.getId(), null, other, null);
+
+        assertEquals(other, a.getStylist());
+        assertEquals(when, a.getDateTime());
+        assertEquals(50.0, a.getPrice());
+    }
+
+    @Test
+    void modifyAppointmentThrowsForUnknownId() {
+        assertThrows(IllegalArgumentException.class,
+                () -> appointmentService.modifyAppointment(999, when, null, null));
+    }
+
+    @Test
+    void completedAppointmentCanStillBeCancelled() {
+        Appointment a = appointmentService.createAppointment(customer, stylist, when, 50.0);
+        a.setStatus(Appointment.Status.COMPLETED);
+
+        assertEquals(Appointment.Status.CANCELLED, appointmentService.cancelAppointment(a.getId()).getStatus());
+    }
 }
