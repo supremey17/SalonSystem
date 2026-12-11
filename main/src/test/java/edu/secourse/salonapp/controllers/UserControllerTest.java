@@ -125,4 +125,53 @@ class UserControllerTest {
 
         assertTrue(out.toString().contains("Error"));
     }
+
+    @Test
+    void createUserReportsServiceErrorForBlankName() {
+        UserController controller = controllerWithInput("1\n\nada@example.com\n555-1000\n");
+
+        controller.createUser();
+
+        assertTrue(userService.getAllUsers().isEmpty());
+        assertTrue(out.toString().contains("Name is required"));
+    }
+
+    @Test
+    void updateUserReportsErrorForUnknownId() {
+        UserController controller = controllerWithInput("999\nAda Byron\n\n\n");
+
+        controller.updateUser();
+
+        assertTrue(out.toString().contains("No user with id"));
+    }
+
+    @Test
+    void askIdRejectsNonNumericInput() {
+        UserController controller = controllerWithInput("abc\n");
+
+        controller.removeUser();
+
+        assertTrue(userService.getAllUsers().isEmpty());
+        assertTrue(out.toString().contains("id must be a number"));
+    }
+
+    @Test
+    void showAppointmentsForUserPrintsNoAppointmentsWhenUserHasNone() {
+        var customer = userService.createCustomer("Ada", "ada@example.com", "555-1000");
+        UserController controller = controllerWithInput(customer.getId() + "\n");
+
+        controller.showAppointmentsForUser();
+
+        assertTrue(out.toString().contains("No appointments for user"));
+    }
+
+    @Test
+    void listUsersPrintsEachUser() {
+        userService.createCustomer("Ada", "ada@example.com", "555-1000");
+        UserController controller = controllerWithInput("");
+
+        controller.listUsers();
+
+        assertTrue(out.toString().contains("Ada"));
+    }
 }
