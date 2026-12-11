@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">main</a> &gt; <a href="index.source.html" class="el_package">edu.secourse.salonapp.services</a> &gt; <span class="el_source">AppointmentService.java</span></div><h1>AppointmentService.java</h1><pre class="source lang-java linenums">package edu.secourse.salonapp.services;
+
+import edu.secourse.salonapp.models.Appointment;
+import edu.secourse.salonapp.models.Customer;
+import edu.secourse.salonapp.models.Stylist;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Business logic for creating, reading, updating, cancelling, and removing
+ * {@link Appointment}s. Appointments are kept in memory; there is no
+ * database backing this service.
+ */
+<span class="fc" id="L18">public class AppointmentService {</span>
+<span class="fc" id="L19">    private final Map&lt;Integer, Appointment&gt; appointments = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L20">    private int nextId = 1;</span>
+
+    /**
+     * Creates and schedules a new appointment.
+     *
+     * @param customer the customer the appointment is for, required
+     * @param stylist  the stylist performing the service, required
+     * @param dateTime the date and time of the appointment, required
+     * @param price    the price of the service, required and non-negative
+     * @return the created appointment
+     * @throws IllegalArgumentException if customer, stylist, or dateTime is null,
+     *                                   or price is null/negative
+     */
+    public Appointment createAppointment(Customer customer, Stylist stylist, LocalDateTime dateTime, Double price){
+<span class="fc" id="L34">        validate(customer, stylist, dateTime, price);</span>
+<span class="fc" id="L35">        Appointment a = new Appointment(nextId++, dateTime, customer, stylist, price);</span>
+<span class="fc" id="L36">        appointments.put(a.getId(), a);</span>
+<span class="fc" id="L37">        return a;</span>
+    }
+
+    /**
+     * Looks up an appointment by id.
+     *
+     * @param id the appointment id
+     * @return the matching appointment
+     * @throws IllegalArgumentException if no appointment has that id
+     */
+    public Appointment getAppointment(int id){
+<span class="fc" id="L48">        Appointment a = appointments.get(id);</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (a == null) throw new IllegalArgumentException(&quot;No appointment with id: &quot; + id);</span>
+<span class="fc" id="L50">        return a;</span>
+    }
+
+    /** @return every appointment currently known to the service */
+    public List&lt;Appointment&gt; getAllAppointments(){
+<span class="fc" id="L55">        return new ArrayList&lt;&gt;(appointments.values());</span>
+    }
+
+    /**
+     * Finds every appointment a given user (customer or stylist) is part of.
+     *
+     * @param userId id of the customer or stylist
+     * @return appointments involving that user, in creation order
+     */
+    public List&lt;Appointment&gt; getAppointmentsForUser(int userId){
+<span class="fc" id="L65">        List&lt;Appointment&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (Appointment a : appointments.values()) {</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (a.involvesUser(userId)) result.add(a);</span>
+<span class="fc" id="L68">        }</span>
+<span class="fc" id="L69">        return result;</span>
+    }
+
+    /**
+     * Modifies the date/time, stylist, and/or price of an existing appointment.
+     * Any argument that is null leaves the corresponding field unchanged.
+     *
+     * @param id       id of the appointment to modify
+     * @param dateTime new date/time, or null to leave unchanged
+     * @param stylist  new stylist, or null to leave unchanged
+     * @param price    new price, or null to leave unchanged
+     * @return the updated appointment
+     * @throws IllegalArgumentException if no appointment has that id, or the
+     *                                   appointment is cancelled
+     */
+    public Appointment modifyAppointment(int id, LocalDateTime dateTime, Stylist stylist, Double price){
+<span class="fc" id="L85">        Appointment a = getAppointment(id);</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (a.getStatus() == Appointment.Status.CANCELLED) {</span>
+<span class="fc" id="L87">            throw new IllegalArgumentException(&quot;Cannot modify a cancelled appointment&quot;);</span>
+        }
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (dateTime != null) a.setDateTime(dateTime);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (stylist != null) a.setStylist(stylist);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (price != null) a.setPrice(price);</span>
+<span class="fc" id="L92">        return a;</span>
+    }
+
+    /**
+     * Cancels an appointment.
+     *
+     * @param id id of the appointment to cancel
+     * @return the cancelled appointment
+     * @throws IllegalArgumentException if no appointment has that id, or it
+     *                                   is already cancelled
+     */
+    public Appointment cancelAppointment(int id){
+<span class="fc" id="L104">        Appointment a = getAppointment(id);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (a.getStatus() == Appointment.Status.CANCELLED) {</span>
+<span class="fc" id="L106">            throw new IllegalArgumentException(&quot;Appointment &quot; + id + &quot; is already cancelled&quot;);</span>
+        }
+<span class="fc" id="L108">        a.setStatus(Appointment.Status.CANCELLED);</span>
+<span class="fc" id="L109">        return a;</span>
+    }
+
+    /**
+     * Permanently removes an appointment from the system.
+     *
+     * @param id id of the appointment to remove
+     * @throws IllegalArgumentException if no appointment has that id
+     */
+    public void removeAppointment(int id){
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (appointments.remove(id) == null) throw new IllegalArgumentException(&quot;No appointment with id: &quot; + id);</span>
+<span class="fc" id="L120">    }</span>
+
+    private void validate(Customer customer, Stylist stylist, LocalDateTime dateTime, Double price){
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (customer == null) throw new IllegalArgumentException(&quot;Customer is required&quot;);</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (stylist == null) throw new IllegalArgumentException(&quot;Stylist is required&quot;);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        if (dateTime == null) throw new IllegalArgumentException(&quot;Date/time is required&quot;);</span>
+<span class="pc bpc" id="L126" title="1 of 4 branches missed.">        if (price == null || price &lt; 0) throw new IllegalArgumentException(&quot;Price must be a non-negative number&quot;);</span>
+<span class="fc" id="L127">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

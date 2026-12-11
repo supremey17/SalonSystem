@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Appointment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">main</a> &gt; <a href="index.source.html" class="el_package">edu.secourse.salonapp.models</a> &gt; <span class="el_source">Appointment.java</span></div><h1>Appointment.java</h1><pre class="source lang-java linenums">package edu.secourse.salonapp.models;
+
+import java.time.LocalDateTime;
+
+/**
+ * A booking that pairs a {@link Customer} with a {@link Stylist} at a given time.
+ * Instances are created and managed exclusively through
+ * {@code edu.secourse.salonapp.services.AppointmentService}.
+ */
+public class Appointment {
+
+    /** Lifecycle state of an {@link Appointment}. */
+<span class="fc" id="L13">    public enum Status {</span>
+<span class="fc" id="L14">        SCHEDULED,</span>
+<span class="fc" id="L15">        CANCELLED,</span>
+<span class="fc" id="L16">        COMPLETED</span>
+    }
+
+    private final int id;
+    private LocalDateTime dateTime;
+    private Customer customer;
+    private Stylist stylist;
+    private Double price;
+    private Status status;
+
+    /**
+     * Creates a new, scheduled appointment.
+     *
+     * @param id       unique identifier assigned by the owning service
+     * @param dateTime the date and time of the appointment
+     * @param customer the customer the appointment is for
+     * @param stylist  the stylist performing the service
+     * @param price    the price of the service
+     */
+<span class="fc" id="L35">    public Appointment(int id, LocalDateTime dateTime, Customer customer, Stylist stylist, Double price) {</span>
+<span class="fc" id="L36">        this.id = id;</span>
+<span class="fc" id="L37">        this.dateTime = dateTime;</span>
+<span class="fc" id="L38">        this.customer = customer;</span>
+<span class="fc" id="L39">        this.stylist = stylist;</span>
+<span class="fc" id="L40">        this.price = price;</span>
+<span class="fc" id="L41">        this.status = Status.SCHEDULED;</span>
+<span class="fc" id="L42">    }</span>
+
+    /** @return the unique identifier of this appointment */
+    public int getId() {
+<span class="fc" id="L46">        return id;</span>
+    }
+
+    /** @return the date and time of the appointment */
+    public LocalDateTime getDateTime() {
+<span class="fc" id="L51">        return dateTime;</span>
+    }
+
+    /** @param dateTime the new date and time */
+    public void setDateTime(LocalDateTime dateTime) {
+<span class="fc" id="L56">        this.dateTime = dateTime;</span>
+<span class="fc" id="L57">    }</span>
+
+    /** @return the customer the appointment is for */
+    public Customer getCustomer() {
+<span class="nc" id="L61">        return customer;</span>
+    }
+
+    /** @return the stylist performing the service */
+    public Stylist getStylist() {
+<span class="fc" id="L66">        return stylist;</span>
+    }
+
+    /** @param stylist the new stylist performing the service */
+    public void setStylist(Stylist stylist) {
+<span class="nc" id="L71">        this.stylist = stylist;</span>
+<span class="nc" id="L72">    }</span>
+
+    /** @return the price of the service */
+    public Double getPrice() {
+<span class="fc" id="L76">        return price;</span>
+    }
+
+    /** @param price the new price of the service */
+    public void setPrice(Double price) {
+<span class="fc" id="L81">        this.price = price;</span>
+<span class="fc" id="L82">    }</span>
+
+    /** @return the current lifecycle status of the appointment */
+    public Status getStatus() {
+<span class="fc" id="L86">        return status;</span>
+    }
+
+    /** @param status the new lifecycle status */
+    public void setStatus(Status status) {
+<span class="fc" id="L91">        this.status = status;</span>
+<span class="fc" id="L92">    }</span>
+
+    /** @return true if a user (as either customer or stylist) is a party to this appointment */
+    public boolean involvesUser(int userId) {
+<span class="pc bpc" id="L96" title="2 of 6 branches missed.">        return (customer != null &amp;&amp; customer.getId() == userId)</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">                || (stylist != null &amp;&amp; stylist.getId() == userId);</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L102">        return &quot;Appointment #&quot; + id + &quot;: &quot; + dateTime</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                + &quot; | customer: &quot; + (customer != null ? customer.getName() : &quot;none&quot;)</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">                + &quot; | stylist: &quot; + (stylist != null ? stylist.getName() : &quot;none&quot;)</span>
+                + &quot; | price: &quot; + price
+                + &quot; | status: &quot; + status;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

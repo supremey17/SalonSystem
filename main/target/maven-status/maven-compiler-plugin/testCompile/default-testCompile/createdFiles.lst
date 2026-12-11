@@ -1,0 +1,6 @@
+edu/secourse/salonapp/controllers/UserControllerTest.class
+edu/secourse/salonapp/models/AppointmentTest.class
+edu/secourse/salonapp/models/UserTest.class
+edu/secourse/salonapp/services/UserServiceTest.class
+edu/secourse/salonapp/services/AppointmentServiceTest.class
+edu/secourse/salonapp/controllers/AppointmentControllerTest.class

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">main</a> &gt; <a href="index.source.html" class="el_package">edu.secourse.salonapp.controllers</a> &gt; <span class="el_source">UserController.java</span></div><h1>UserController.java</h1><pre class="source lang-java linenums">package edu.secourse.salonapp.controllers;
+
+import edu.secourse.salonapp.models.Appointment;
+import edu.secourse.salonapp.models.User;
+import edu.secourse.salonapp.services.AppointmentService;
+import edu.secourse.salonapp.services.UserService;
+
+import java.util.List;
+import java.util.Scanner;
+
+/**
+ * Handles console input/output for everything related to {@link User}s:
+ * creating, updating, listing, removing, and looking up a user's appointments.
+ * Input validation here is limited to parsing; business-rule validation
+ * lives in {@link UserService}.
+ */
+public class UserController {
+    private final Scanner in;
+    private final UserService userService;
+    private final AppointmentService appointmentService;
+
+    /**
+     * @param in                  source of console input
+     * @param userService         service used to manage users
+     * @param appointmentService  service used to look up a user's appointments
+     */
+<span class="fc" id="L27">    public UserController(Scanner in, UserService userService, AppointmentService appointmentService) {</span>
+<span class="fc" id="L28">        this.in = in;</span>
+<span class="fc" id="L29">        this.userService = userService;</span>
+<span class="fc" id="L30">        this.appointmentService = appointmentService;</span>
+<span class="fc" id="L31">    }</span>
+
+    /** Prompts for the details of a new customer or stylist and creates it. */
+    public void createUser() {
+<span class="fc" id="L35">        String type = ask(&quot;Type (1 = Customer, 2 = Stylist): &quot;);</span>
+<span class="fc bfc" id="L36" title="All 4 branches covered.">        if (!type.equals(&quot;1&quot;) &amp;&amp; !type.equals(&quot;2&quot;)) {</span>
+<span class="fc" id="L37">            System.out.println(&quot;Error: type must be 1 or 2&quot;);</span>
+<span class="fc" id="L38">            return;</span>
+        }
+<span class="fc" id="L40">        String name = ask(&quot;Name: &quot;);</span>
+<span class="fc" id="L41">        String email = ask(&quot;Email: &quot;);</span>
+<span class="fc" id="L42">        String phone = ask(&quot;Phone: &quot;);</span>
+        try {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            User u = type.equals(&quot;2&quot;)</span>
+<span class="fc" id="L45">                    ? userService.createStylist(name, email, phone, ask(&quot;Specialty: &quot;))</span>
+<span class="fc" id="L46">                    : userService.createCustomer(name, email, phone);</span>
+<span class="fc" id="L47">            System.out.println(&quot;Created: &quot; + u);</span>
+<span class="nc" id="L48">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L49">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L50">        }</span>
+<span class="fc" id="L51">    }</span>
+
+    /** Prompts for a user id and new details, then updates that user. */
+    public void updateUser() {
+<span class="fc" id="L55">        Integer id = askId(&quot;User id: &quot;);</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (id == null) return;</span>
+<span class="fc" id="L57">        String name = ask(&quot;New name (blank to keep current): &quot;);</span>
+<span class="fc" id="L58">        String email = ask(&quot;New email (blank to keep current): &quot;);</span>
+<span class="fc" id="L59">        String phone = ask(&quot;New phone (blank to keep current): &quot;);</span>
+        try {
+<span class="fc" id="L61">            User u = userService.updateUser(id, name, email, phone);</span>
+<span class="fc" id="L62">            System.out.println(&quot;Updated: &quot; + u);</span>
+<span class="nc" id="L63">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L64">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L65">        }</span>
+<span class="fc" id="L66">    }</span>
+
+    /** Prompts for a user id and prints every appointment that user is part of. */
+    public void showAppointmentsForUser() {
+<span class="fc" id="L70">        Integer id = askId(&quot;User id: &quot;);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (id == null) return;</span>
+        try {
+<span class="fc" id="L73">            userService.getUser(id);</span>
+<span class="fc" id="L74">        } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L75">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L76">            return;</span>
+<span class="fc" id="L77">        }</span>
+<span class="fc" id="L78">        List&lt;Appointment&gt; appts = appointmentService.getAppointmentsForUser(id);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (appts.isEmpty()) {</span>
+<span class="nc" id="L80">            System.out.println(&quot;No appointments for user &quot; + id);</span>
+<span class="nc" id="L81">            return;</span>
+        }
+<span class="fc" id="L83">        appts.forEach(System.out::println);</span>
+<span class="fc" id="L84">    }</span>
+
+    /** Prompts for a user id and removes that user. */
+    public void removeUser() {
+<span class="fc" id="L88">        Integer id = askId(&quot;User id: &quot;);</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (id == null) return;</span>
+        try {
+<span class="fc" id="L91">            userService.removeUser(id);</span>
+<span class="fc" id="L92">            System.out.println(&quot;Removed user &quot; + id);</span>
+<span class="fc" id="L93">        } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L94">            System.out.println(&quot;Error: &quot; + e.getMessage());</span>
+<span class="fc" id="L95">        }</span>
+<span class="fc" id="L96">    }</span>
+
+    /** Prints every known user. */
+    public void listUsers() {
+<span class="fc" id="L100">        List&lt;User&gt; list = userService.getAllUsers();</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (list.isEmpty()) {</span>
+<span class="fc" id="L102">            System.out.println(&quot;No users&quot;);</span>
+<span class="fc" id="L103">            return;</span>
+        }
+<span class="nc" id="L105">        list.forEach(System.out::println);</span>
+<span class="nc" id="L106">    }</span>
+
+    private String ask(String prompt) {
+<span class="fc" id="L109">        System.out.print(prompt);</span>
+<span class="fc" id="L110">        return in.nextLine().trim();</span>
+    }
+
+    private Integer askId(String prompt) {
+        try {
+<span class="fc" id="L115">            return Integer.parseInt(ask(prompt));</span>
+<span class="nc" id="L116">        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L117">            System.out.println(&quot;Error: id must be a number&quot;);</span>
+<span class="nc" id="L118">            return null;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
