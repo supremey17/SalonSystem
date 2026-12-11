@@ -23,6 +23,9 @@
 9. [Testing documentation](#9-testing-documentation)
 10. [Design notes](#10-design-notes)
 11. [How to build and run](#11-how-to-build-and-run)
+12. [Team retrospective](#12-team-retrospective)
+13. [Personal reflections and AI tool usage](#13-personal-reflections-and-ai-tool-usage)
+14. [Lab 9 deliverables checklist](#14-lab-9-deliverables-checklist)
 
 ---
 
@@ -195,6 +198,77 @@ flowchart LR
 |---|---|
 | **Responsibilities** | **Collaborators** |
 | Load users, show the menu, route choices, save on exit | UserController, AppointmentController, UserService |
+
+### 4.1 CRC cards for planned classes
+
+These classes back the **(planned)** items in sections 2 and 3 (login + 2FA, dashboards, reward points). They aren't implemented in this release; they're here so the next lab can build directly from them instead of redesigning from scratch.
+
+| **AuthenticationService** *(FR14)* | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Registers a new account; checks that the username is unique | User, UserService |
+| Hashes and verifies passwords | User |
+| Logs a user in; starts 2FA if enabled | UserService, TwoFactorAuth, Session |
+| Starts and completes a password reset | PasswordResetToken, NotificationService |
+| Logs a user out | Session |
+
+| **TwoFactorAuth** *(FR14)* | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Generates a one-time code | User |
+| Sends the code to the user | NotificationService |
+| Verifies the code and its expiration | AuthenticationService |
+| Limits failed attempts | — |
+
+| **PasswordResetToken** | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Knows its token value, owner, and expiration time | User |
+| Knows whether it has been used | — |
+| Validates itself (not expired, not used) | AuthenticationService |
+
+| **NotificationService** | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Sends 2FA codes by email/SMS | TwoFactorAuth |
+| Sends password-reset links | AuthenticationService |
+| Sends registration confirmations | AuthenticationService |
+
+| **Session** | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Knows the logged-in user and login time | User |
+| Knows whether it is still valid or has timed out | — |
+| Routes the user to the dashboard for their role | Dashboard |
+
+| **Dashboard** *(FR15)* | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Shows the logged-in user the information and actions for their role | Session, UserService, AppointmentService |
+
+| **Admin: Revenue dashboard** | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Admin asks for a date range | AdminServices |
+| System totals completed-appointment revenue by stylist for that range | AppointmentService, UserService |
+
+| **Admin: Business expenses** | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Admin asks for a date range and, optionally, a category | AdminServices |
+| System totals expenses by category and overall for that range | AdminServices |
+
+| **Admin: Respond to complaint** | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Admin reviews a submitted complaint and its appointment details | AdminServices |
+| Admin writes a response; system saves it and notifies the customer | AdminServices, NotificationService |
+
+| **Admin: Add / remove stylist or service** | |
+|---|---|
+| **Responsibilities** | **Collaborators** |
+| Admin adds a new service to the public service list | AdminServices |
+| Admin removes a stylist, after the system confirms no upcoming appointments remain | AdminServices, AppointmentService |
 
 ---
 
@@ -461,3 +535,60 @@ cd main
 mvn test                 # run all tests
 mvn compile exec:java   # run the app
 ```
+
+---
+
+## 12. Team retrospective
+
+*Use one of the Retrospective templates from Jira or the internet (e.g. Start/Stop/Continue, Mad/Sad/Glad) and paste or link the result here.*
+
+| What went well | What didn't | What we'll change next lab |
+|---|---|---|
+| _fill in_ | _fill in_ | _fill in_ |
+
+---
+
+## 13. Personal reflections and AI tool usage
+
+Lab 9 asks each team member to submit their own answers to the four questions below, plus an AI-tool usage report. One block per person; replace the placeholders.
+
+### Saul Villa
+**Self-reflection**
+1. Are you happy with your contribution to this project? Why or why not?
+2. What was easy for you because you had the technical skills needed?
+3. What was difficult for you? What was the reason?
+4. Were you fully present for this project?
+
+**AI tool usage**
+a. Did you use ChatGPT or other AI tools for any part of this lab?
+b. If not, briefly explain why.
+c. If yes, which one? What part(s), and how? Provide exact prompts.
+d. What parts of the AI output were kept, modified, or discarded?
+e. What insight did you get from the AI tool?
+
+### Arber Buzhala
+*(same five questions — fill in)*
+
+### Muame
+*(same five questions — fill in)*
+
+### Williams
+*(same five questions — fill in)*
+
+---
+
+## 14. Lab 9 deliverables checklist
+
+Copied from the Lab 9 rubric, so the team can check off what's in this repo before submitting.
+
+| Pts | Item | Status |
+|---|---|---|
+| 20 | Link to the private GitHub repo with the completed code, tests, and documentation | ✅ (see header) |
+| 15 | Link to each member's personal branch | ☐ *add branch links* |
+| 5 | Instructor added as a collaborator on the repo | ☐ *confirm* |
+| 5 | Link to the generated Javadoc HTML (in-repo or zipped) | ✅ (section 8) |
+| 15 | Printout/screenshot of all test results | ✅ (section 9.2) |
+| 15 | Test coverage screenshot | ✅ (section 9.2) |
+| 5 | Team retrospective | ☐ (section 12 — needs filling in) |
+| 5 | Personal self-reflection | ☐ (section 13 — needs filling in) |
+| 15 | Report on AI tool usage | ☐ (section 13 — needs filling in) |
