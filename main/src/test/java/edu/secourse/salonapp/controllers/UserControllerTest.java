@@ -40,7 +40,7 @@ class UserControllerTest {
 
     @Test
     void createUserCreatesCustomer() {
-        UserController controller = controllerWithInput("1\nAda\nada@example.com\n555-1000\n");
+        UserController controller = controllerWithInput("1\nAda\nada@example.com\n555-1000\nsecret\n");
 
         controller.createUser();
 
@@ -50,7 +50,7 @@ class UserControllerTest {
 
     @Test
     void createUserCreatesStylistWithSpecialty() {
-        UserController controller = controllerWithInput("2\nVidal\nvidal@example.com\n555-2000\nColor\n");
+        UserController controller = controllerWithInput("2\nVidal\nvidal@example.com\n555-2000\nColor\nsecret\n");
 
         controller.createUser();
 
@@ -124,5 +124,35 @@ class UserControllerTest {
         controller.showAppointmentsForUser();
 
         assertTrue(out.toString().contains("Error"));
+    }
+
+    @Test
+    void createUserStoresHashedPasswordAndCanCreateAdmin() {
+        controllerWithInput("3\nRoot\nroot@example.com\n\nsecret\n").createUser();
+
+        edu.secourse.salonapp.models.User u = userService.getUser(1);
+        assertEquals("Admin", u.getRole());
+        assertNotEquals("secret", u.getPasswordHash());
+        assertTrue(edu.secourse.salonapp.services.AuthService.verify("secret", u.getPasswordHash()));
+    }
+
+    @Test
+    void createUserRejectsBlankPasswordAndStoresNothing() {
+        controllerWithInput("1\nAda\nada@example.com\n\n\n").createUser();
+
+        assertTrue(userService.getAllUsers().isEmpty());
+        assertTrue(out.toString().contains("Password is required"));
+    }
+
+    @Test
+    void removeUserRefusesWhileAppointmentsAreScheduled() {
+        var c = userService.createCustomer("Ada", "ada@example.com", "");
+        var s = userService.createStylist("Vidal", "vidal@example.com", "", "Color");
+        appointmentService.createAppointment(c, s, LocalDateTime.of(2026, 12, 1, 10, 0), 50.0);
+
+        controllerWithInput("2\n").removeUser();
+
+        assertEquals(2, userService.getAllUsers().size());
+        assertTrue(out.toString().contains("still has scheduled appointments"));
     }
 }

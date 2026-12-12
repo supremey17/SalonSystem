@@ -4,16 +4,20 @@ import edu.secourse.salonapp.models.Appointment;
 import edu.secourse.salonapp.models.Customer;
 import edu.secourse.salonapp.models.Stylist;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Business logic for creating, reading, updating, cancelling, and removing
- * {@link Appointment}s. Appointments are kept in memory; there is no
- * database backing this service.
+ * {@link Appointment}s. Appointments are kept in memory while the app runs;
+ * {@link Database} saves and loads them.
  */
 public class AppointmentService {
     private final Map<Integer, Appointment> appointments = new LinkedHashMap<>();
@@ -107,6 +111,94 @@ public class AppointmentService {
         }
         a.setStatus(Appointment.Status.CANCELLED);
         return a;
+    }
+
+    /**
+     * Marks an appointment as completed, which earns the customer a reward point.
+     *
+     * @param id id of the appointment to complete
+     * @return the completed appointment
+     * @throws IllegalArgumentException if no appointment has that id, or it is
+     *                                   cancelled or already completed
+     */
+    public Appointment completeAppointment(int id){
+        Appointment a = getAppointment(id);
+        if (a.getStatus() != Appointment.Status.SCHEDULED) {
+            throw new IllegalArgumentException("Only a scheduled appointment can be completed (it is " + a.getStatus() + ")");
+        }
+        a.setStatus(Appointment.Status.COMPLETED);
+        return a;
+    }
+
+    /**
+     * Reward points for a customer: 1 point per completed appointment.
+     *
+     * @param customerId id of the customer
+     * @return number of completed appointments the customer had
+     */
+    public int getRewardPoints(int customerId){
+        return (int) appointments.values().stream()
+                .filter(a -> a.getStatus() == Appointment.Status.COMPLETED)
+                .filter(a -> a.getCustomer() != null && a.getCustomer().getId() == customerId)
+                .count();
+    }
+
+    /**
+     * A user's non-cancelled appointments on one day, earliest first.
+     *
+     * @param userId id of the customer or stylist
+     * @param day    the day to look at
+     * @return that day's appointments for the user
+     */
+    public List<Appointment> getAppointmentsOn(int userId, LocalDate day){
+        return getAppointmentsForUser(userId).stream()
+                .filter(a -> a.getStatus() != Appointment.Status.CANCELLED)
+                .filter(a -> a.getDateTime().toLocalDate().equals(day))
+                .sorted(Comparator.comparing(Appointment::getDateTime))
+                .toList();
+    }
+
+    /**
+     * Counts a user's non-cancelled appointments in a month.
+     *
+     * @param userId id of the customer or stylist
+     * @param month  the month to count
+     * @return the number of appointments
+     */
+    public int countInMonth(int userId, YearMonth month){
+        return (int) getAppointmentsForUser(userId).stream()
+                .filter(a -> a.getStatus() != Appointment.Status.CANCELLED)
+                .filter(a -> YearMonth.from(a.getDateTime()).equals(month))
+                .count();
+    }
+
+    /**
+     * Totals the price of completed appointments per stylist between two days (inclusive).
+     *
+     * @param from first day of the range
+     * @param to   last day of the range
+     * @return stylist name to revenue, sorted by name
+     */
+    public Map<String, Double> revenueByStylist(LocalDate from, LocalDate to){
+        Map<String, Double> totals = new TreeMap<>();
+        for (Appointment a : appointments.values()) {
+            LocalDate day = a.getDateTime().toLocalDate();
+            if (a.getStatus() != Appointment.Status.COMPLETED || day.isBefore(from) || day.isAfter(to)) continue;
+            String name = a.getStylist() != null ? a.getStylist().getName() : "(removed stylist)";
+            totals.merge(name, a.getPrice(), Double::sum);
+        }
+        return totals;
+    }
+
+    /**
+     * Adds an appointment that already has an id (for example, one loaded from the database).
+     * Later ids continue after the highest id seen.
+     *
+     * @param a the appointment to add
+     */
+    public void restore(Appointment a){
+        appointments.put(a.getId(), a);
+        nextId = Math.max(nextId, a.getId() + 1);
     }
 
     /**

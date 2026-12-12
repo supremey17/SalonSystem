@@ -7,10 +7,12 @@ import edu.secourse.salonapp.models.User;
 import edu.secourse.salonapp.services.AppointmentService;
 import edu.secourse.salonapp.services.UserService;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 /**
@@ -39,7 +41,15 @@ public class AppointmentController {
     /** Prompts for a customer id, stylist id, date/time, and price, then books the appointment. */
     public void createAppointment() {
         Customer customer = askCustomer("Customer id: ");
-        if (customer == null) return;
+        if (customer != null) createAppointment(customer);
+    }
+
+    /**
+     * Books an appointment for a known customer (used by the customer dashboard).
+     *
+     * @param customer the customer the appointment is for
+     */
+    public void createAppointment(Customer customer) {
         Stylist stylist = askStylist("Stylist id: ");
         if (stylist == null) return;
         LocalDateTime dateTime = askDateTime("Date/time (yyyy-MM-dd HH:mm): ");
@@ -57,7 +67,16 @@ public class AppointmentController {
 
     /** Prompts for an appointment id and cancels it. */
     public void cancelAppointment() {
-        Integer id = askId("Appointment id: ");
+        cancelAppointment(null);
+    }
+
+    /**
+     * Prompts for an appointment id and cancels it.
+     *
+     * @param actor the logged-in user, who may only cancel their own appointments; null for no limit (admin)
+     */
+    public void cancelAppointment(User actor) {
+        Integer id = askOwnedId(actor);
         if (id == null) return;
         try {
             Appointment a = appointmentService.cancelAppointment(id);
@@ -69,7 +88,16 @@ public class AppointmentController {
 
     /** Prompts for an appointment id and new details, leaving blanks unchanged. */
     public void modifyAppointment() {
-        Integer id = askId("Appointment id: ");
+        modifyAppointment(null);
+    }
+
+    /**
+     * Prompts for an appointment id and new details, leaving blanks unchanged.
+     *
+     * @param actor the logged-in user, who may only modify their own appointments; null for no limit (admin)
+     */
+    public void modifyAppointment(User actor) {
+        Integer id = askOwnedId(actor);
         if (id == null) return;
 
         String dateTimeInput = ask("New date/time (yyyy-MM-dd HH:mm, blank to keep current): ");
@@ -99,6 +127,37 @@ public class AppointmentController {
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
+    }
+
+    /**
+     * Prompts for an appointment id and marks it completed (the customer earns a reward point).
+     *
+     * @param actor the logged-in user, who may only complete their own appointments; null for no limit (admin)
+     */
+    public void completeAppointment(User actor) {
+        Integer id = askOwnedId(actor);
+        if (id == null) return;
+        try {
+            Appointment a = appointmentService.completeAppointment(id);
+            System.out.println("Completed: " + a);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    /** Prompts for a date range and prints completed-appointment revenue per stylist. */
+    public void revenueReport() {
+        LocalDate from = askDate("From (yyyy-MM-dd): ");
+        if (from == null) return;
+        LocalDate to = askDate("To (yyyy-MM-dd): ");
+        if (to == null) return;
+        Map<String, Double> totals = appointmentService.revenueByStylist(from, to);
+        if (totals.isEmpty()) {
+            System.out.println("No completed appointments in that range");
+            return;
+        }
+        totals.forEach((name, total) -> System.out.printf("%s: %.2f%n", name, total));
+        System.out.printf("Total: %.2f%n", totals.values().stream().mapToDouble(Double::doubleValue).sum());
     }
 
     /** Prints every known appointment. */
@@ -147,6 +206,27 @@ public class AppointmentController {
             return (Stylist) u;
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private Integer askOwnedId(User actor) {
+        Integer id = askId("Appointment id: ");
+        if (id == null || actor == null) return id;
+        try {
+            if (appointmentService.getAppointment(id).involvesUser(actor.getId())) return id;
+            System.out.println("Error: appointment " + id + " is not yours");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        return null;
+    }
+
+    private LocalDate askDate(String prompt) {
+        try {
+            return LocalDate.parse(ask(prompt));
+        } catch (DateTimeParseException e) {
+            System.out.println("Error: date must look like yyyy-MM-dd");
             return null;
         }
     }

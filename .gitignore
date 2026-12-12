@@ -31,3 +31,4 @@ replay_pid*
 lab9-plan
 target/
 main/users.csv
+main/salon.*.db
