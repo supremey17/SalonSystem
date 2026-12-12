@@ -32,9 +32,6 @@
 ## 1. Description and metaphor
 
 **Description.** SalonSystem manages appointments at a hypothetical hair salon, *Shear Elegance Salon*. There are three user roles: **admin**, **stylist**, and **customer**. Customers book, change, and cancel appointments with a stylist. Stylists see their schedule. Admins manage user accounts and can see everything.
-
-**Metaphor: the salon's front desk.** The system stands in for the receptionist's appointment book. The *book* holds the pages (the `AppointmentService`), the *client card box* holds everyone's contact details (the `UserService`), and the *receptionist* (the controllers) takes requests at the counter and writes them into the book. Customers only see their own pages, stylists see their own column of the day, and the manager (admin) can flip through the whole book.
-
 **Scope of this release.** The current build is a console application. It implements user management and the full appointment life cycle (create, modify, cancel, list), and it saves users to a CSV file. Login with password and 2FA, the role-based dashboards, reward points, and a real database are designed in this portfolio (sections 2, 3, and 6). They are marked **(planned)** where they appear.
 
 ---
