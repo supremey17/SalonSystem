@@ -5,10 +5,6 @@ import edu.secourse.salonapp.models.Customer;
 import edu.secourse.salonapp.models.Stylist;
 import edu.secourse.salonapp.models.User;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,7 +12,7 @@ import java.util.Map;
 
 /**
  * Business logic for creating, reading, updating, and removing {@link User}s.
- * Users are kept in memory; there is no database backing this service.
+ * Users are kept in memory while the app runs; {@link Database} saves and loads them.
  */
 public class UserService {
     private final Map<Integer, User> users = new LinkedHashMap<>();
@@ -26,10 +22,10 @@ public class UserService {
      * Creates and stores a new {@link Customer}.
      *
      * @param name  full name, required
-     * @param email contact email, required
+     * @param email contact email (also the login username), required and unique
      * @param phone contact phone number
      * @return the created customer
-     * @throws IllegalArgumentException if name or email is blank
+     * @throws IllegalArgumentException if name or email is blank, or the email is taken
      */
     public Customer createCustomer(String name, String email, String phone){
         validate(name, email);
@@ -46,13 +42,53 @@ public class UserService {
      * @param phone     contact phone number
      * @param specialty the stylist's area of specialty
      * @return the created stylist
-     * @throws IllegalArgumentException if name or email is blank
+     * @throws IllegalArgumentException if name or email is blank, or the email is taken
      */
     public Stylist createStylist(String name, String email, String phone, String specialty){
         validate(name, email);
         Stylist s = new Stylist(nextId++, name, email, phone, specialty);
         users.put(s.getId(), s);
         return s;
+    }
+
+    /**
+     * Creates and stores a new {@link Admin}.
+     *
+     * @param name  full name, required
+     * @param email contact email (also the login username), required and unique
+     * @param phone contact phone number
+     * @return the created admin
+     * @throws IllegalArgumentException if name or email is blank, or the email is taken
+     */
+    public Admin createAdmin(String name, String email, String phone){
+        validate(name, email);
+        Admin a = new Admin(nextId++, name, email, phone);
+        users.put(a.getId(), a);
+        return a;
+    }
+
+    /**
+     * Adds a user that already has an id (for example, one loaded from the database).
+     * Later ids continue after the highest id seen.
+     *
+     * @param u the user to add
+     */
+    public void restore(User u){
+        users.put(u.getId(), u);
+        nextId = Math.max(nextId, u.getId() + 1);
+    }
+
+    /**
+     * Finds the user with the given email, ignoring case.
+     *
+     * @param email the email (login username)
+     * @return the matching user, or null if there is none
+     */
+    public User findByEmail(String email){
+        for (User u : users.values()) {
+            if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(email)) return u;
+        }
+        return null;
     }
 
     /**
@@ -82,12 +118,16 @@ public class UserService {
      * @param email new email, or null/blank to leave unchanged
      * @param phone new phone, or null/blank to leave unchanged
      * @return the updated user
-     * @throws IllegalArgumentException if no user has that id
+     * @throws IllegalArgumentException if no user has that id, or the new email belongs to another user
      */
     public User updateUser(int id, String name, String email, String phone){
         User u = getUser(id);
         if (!isBlank(name)) u.setName(name);
-        if (!isBlank(email)) u.setEmail(email);
+        if (!isBlank(email)) {
+            User other = findByEmail(email);
+            if (other != null && other != u) throw new IllegalArgumentException("Email already in use: " + email);
+            u.setEmail(email);
+        }
         if (!isBlank(phone)) u.setPhone(phone);
         return u;
     }
@@ -105,112 +145,10 @@ public class UserService {
     private void validate(String name, String email){
         if(isBlank(name)) throw new IllegalArgumentException("Name is required");
         if(isBlank(email)) throw new IllegalArgumentException("Email is required");
+        if(findByEmail(email) != null) throw new IllegalArgumentException("Email already in use: " + email);
     }
 
     private static boolean isBlank(String s) {
         return s == null || s.isBlank();
-    }
-
-    /**
-     * Writes every known user to a CSV file, one user per line, overwriting
-     * any existing file at that path.
-     *
-     * @param path path of the file to write
-     * @throws IOException if the file cannot be written
-     */
-    public void saveToFile(String path) throws IOException {
-        List<String> lines = new ArrayList<>();
-        for (User u : users.values()) {
-            lines.add(toCsvLine(u));
-        }
-        Files.write(Path.of(path), lines, StandardCharsets.UTF_8);
-    }
-
-    /**
-     * Replaces the current users with those read from a CSV file previously
-     * written by {@link #saveToFile(String)}. If the file does not exist,
-     * the current users are left untouched.
-     *
-     * @param path path of the file to read
-     * @throws IOException if the file exists but cannot be read
-     */
-    public void loadFromFile(String path) throws IOException {
-        Path p = Path.of(path);
-        if (!Files.exists(p)) return;
-
-        users.clear();
-        int maxId = 0;
-        for (String line : Files.readAllLines(p, StandardCharsets.UTF_8)) {
-            if (line.isBlank()) continue;
-            User u = fromCsvLine(line);
-            users.put(u.getId(), u);
-            maxId = Math.max(maxId, u.getId());
-        }
-        nextId = maxId + 1;
-    }
-
-    private static String toCsvLine(User u) {
-        String specialty = (u instanceof Stylist s) ? s.getSpecialty() : "";
-        return String.join(",",
-                escapeCsv(String.valueOf(u.getId())),
-                escapeCsv(u.getRole()),
-                escapeCsv(u.getName()),
-                escapeCsv(u.getEmail()),
-                escapeCsv(u.getPhone()),
-                escapeCsv(specialty));
-    }
-
-    private static User fromCsvLine(String line) {
-        List<String> fields = splitCsvLine(line);
-        int id = Integer.parseInt(fields.get(0));
-        String role = fields.get(1);
-        String name = fields.get(2);
-        String email = fields.get(3);
-        String phone = fields.get(4);
-        String specialty = fields.size() > 5 ? fields.get(5) : "";
-
-        return switch (role) {
-            case "Stylist" -> new Stylist(id, name, email, phone, specialty);
-            case "Admin" -> new Admin(id, name, email, phone);
-            default -> new Customer(id, name, email, phone);
-        };
-    }
-
-    private static String escapeCsv(String s) {
-        if (s == null) return "";
-        if (s.contains(",") || s.contains("\"") || s.contains("\n")) {
-            return "\"" + s.replace("\"", "\"\"") + "\"";
-        }
-        return s;
-    }
-
-    private static List<String> splitCsvLine(String line) {
-        List<String> fields = new ArrayList<>();
-        StringBuilder field = new StringBuilder();
-        boolean inQuotes = false;
-        for (int i = 0; i < line.length(); i++) {
-            char c = line.charAt(i);
-            if (inQuotes) {
-                if (c == '"') {
-                    if (i + 1 < line.length() && line.charAt(i + 1) == '"') {
-                        field.append('"');
-                        i++;
-                    } else {
-                        inQuotes = false;
-                    }
-                } else {
-                    field.append(c);
-                }
-            } else if (c == '"') {
-                inQuotes = true;
-            } else if (c == ',') {
-                fields.add(field.toString());
-                field.setLength(0);
-            } else {
-                field.append(c);
-            }
-        }
-        fields.add(field.toString());
-        return fields;
     }
 }

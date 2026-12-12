@@ -3,6 +3,7 @@ package edu.secourse.salonapp.controllers;
 import edu.secourse.salonapp.models.Appointment;
 import edu.secourse.salonapp.models.User;
 import edu.secourse.salonapp.services.AppointmentService;
+import edu.secourse.salonapp.services.AuthService;
 import edu.secourse.salonapp.services.UserService;
 
 import java.util.List;
@@ -30,20 +31,25 @@ public class UserController {
         this.appointmentService = appointmentService;
     }
 
-    /** Prompts for the details of a new customer or stylist and creates it. */
+    /** Prompts for the details of a new customer, stylist, or admin and creates it. */
     public void createUser() {
-        String type = ask("Type (1 = Customer, 2 = Stylist): ");
-        if (!type.equals("1") && !type.equals("2")) {
-            System.out.println("Error: type must be 1 or 2");
+        String type = ask("Type (1 = Customer, 2 = Stylist, 3 = Admin): ");
+        if (!type.equals("1") && !type.equals("2") && !type.equals("3")) {
+            System.out.println("Error: type must be 1, 2, or 3");
             return;
         }
         String name = ask("Name: ");
         String email = ask("Email: ");
         String phone = ask("Phone: ");
+        String specialty = type.equals("2") ? ask("Specialty: ") : null;
         try {
-            User u = type.equals("2")
-                    ? userService.createStylist(name, email, phone, ask("Specialty: "))
-                    : userService.createCustomer(name, email, phone);
+            String hash = AuthService.hash(ask("Password: "));
+            User u = switch (type) {
+                case "2" -> userService.createStylist(name, email, phone, specialty);
+                case "3" -> userService.createAdmin(name, email, phone);
+                default -> userService.createCustomer(name, email, phone);
+            };
+            u.setPasswordHash(hash);
             System.out.println("Created: " + u);
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
@@ -87,6 +93,12 @@ public class UserController {
     public void removeUser() {
         Integer id = askId("User id: ");
         if (id == null) return;
+        boolean hasUpcoming = appointmentService.getAppointmentsForUser(id).stream()
+                .anyMatch(a -> a.getStatus() == Appointment.Status.SCHEDULED);
+        if (hasUpcoming) {
+            System.out.println("Error: user " + id + " still has scheduled appointments; cancel them first");
+            return;
+        }
         try {
             userService.removeUser(id);
             System.out.println("Removed user " + id);

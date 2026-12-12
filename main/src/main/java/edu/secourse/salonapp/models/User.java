@@ -9,6 +9,7 @@ public class User {
     private String name;
     private String email;
     private String phone;
+    private String passwordHash;
 
     /**
      * Creates a new user.
@@ -58,6 +59,16 @@ public class User {
     /** @param phone the new phone number */
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    /** @return the stored password hash ({@code salt:hash}), or null if no password is set */
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    /** @param passwordHash the new password hash, as produced by {@code AuthService.hash} */
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     /** @return the simple name of the concrete subclass, used as a human-readable role label */
