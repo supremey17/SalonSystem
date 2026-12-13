@@ -584,13 +584,13 @@ On exit, the app writes the in-memory users to `users.csv` in the working direct
 *Each team member answers these individually, in their own words.*
 
 1. **Are you happy with your contribution to this project? Why or why not?**
-   _TBD_
+   Saul: I am happy with the contribution to this project. I felt like i was able to connect to mostly everyone to get the task completed. We bounced ideas between each other and help solve problems that arose. 
 2. **What was easy for you because you had the technical skills needed?**
-   _TBD_
+   Saul: I felt like I was able to navigate GitHub fairly well and provide support to others when necessary. 
 3. **What was difficult for you? What was the reason?**
-   _TBD_
+   Saul: The test cast and completing test coverage was rather difficult. I couldn't quite come up with test cases or provide line coverage. 
 4. **Were you fully present for this project?**
-   _TBD_
+   Saul: I would say i was present for a majority of the project. I helped provide deadlines, distribute work, and create the GitHub Repository. 
 
 ### 13.2 AI tool usage
 
